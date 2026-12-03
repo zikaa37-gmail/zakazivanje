@@ -15,7 +15,7 @@ use Illuminate\Validation\ValidationException;
 
 class AiService
 {
-    public const MODEL = 'claude-opus-5-5';
+    public const MODEL = 'claude-haiku-5-5';
 
     private const SYSTEM = 'You help the owner of a small appointment-based business in Serbia (salon, barber, clinic, studio) set up their online booking app. '
         .'Write every user-facing text in Serbian, Latin script, in the natural wording a local business would use. '
@@ -48,13 +48,11 @@ class AiService
         $this->ensureEnabled();
 
         $message = $this->call(fn () => $this->client($this->key())->beta->messages->create(
-            maxTokens: 16000,
+            maxTokens: 8000,
             messages: [['role' => 'user', 'content' => $prompt]],
             model: self::MODEL,
             system: self::SYSTEM,
             outputConfig: BetaOutputConfig::with(effort: 'low', format: BetaJSONOutputFormat::with(schema: $schema)),
-            fallbacks: 'default',
-            betas: ['server-side-fallback-2026-07-01'],
         ));
 
         if ($message->stopReason === 'refusal') {
